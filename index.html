@@ -1043,6 +1043,55 @@ html.mob #modal .box:has(> table) > p { margin: 8px 0; }
 #log .lg.res-win { color: #ffd76a; font-weight: 900; }
 #log .lg.res-w { color: #ffe6a8; font-weight: 700; }
 #log .lg.res-l { color: #b9c0c4; }
+/* 任務文字說清楚「或」（2026-11-28 v0.3.25）：卡面原文另列、斜線＝或的提醒 */
+#tip .th.mis-card { margin-top: 2px; padding-top: 0; border-top: 0; font-size: .78em; opacity: .85; }
+#guide .gmis small.gor { color: #f2c75c; font-weight: 700; }
+#toast .gbtn.gb-mis { margin-left: 8px; }
+/* 自己玩家欄的任務整句顯示（2026-11-29 v0.3.26，使用者：「隱藏任務真的隱藏不是太好，至少要能看完整一點」）：可以換行、不截成「…」，「！」接在句尾；放不下時 UI.fitText 整欄縮字 */
+#me .me-note .mis-line { display: block; white-space: normal; }
+#me .me-note .mis-line .mis { display: inline; white-space: normal; overflow: visible; text-overflow: clip; }
+#me .me-note .mis-line .gbtn.gb-mis { display: inline-flex; vertical-align: middle; }
+#me .me-note .mis-line .mis.long { font-size: .86em; }
+html.mob #me .me-note .mis-line .mis.long { font-size: .9em; }
+/* 絕密任務框：左邊放抽到的角色卡圖（2026-11-29 v0.3.26） */
+#toast .cv-row { align-items: flex-start; }
+#toast .cv-art { flex: 0 0 auto; width: 150px; height: 210px; object-fit: cover; object-position: 50% 15%; border-radius: 8px; border: 2px solid #b79a50; box-shadow: 0 4px 14px #000a; }
+#toast .cv-txt { min-width: 0; }
+html.mob #toast .cv-art { width: 170px; height: 238px; }
+/* 隱藏任務欄與大字任務框（2026-11-29 v0.3.26）：軍情、潛伏沒有隱藏任務就變暗；滑鼠移上去跳出大字框 */
+#me .me-note[data-tip] { cursor: help; }
+#me .me-note.dim .mis-none { opacity: .38; font-style: italic; }
+#tip.mtip { width: 760px; font-size: 24px; line-height: 1.5; border-color: #d8b860; }
+#tip.mtip img, #tip.mtip .rtip-ph { width: 220px; height: 304px; }
+#tip.mtip .tt { font-size: 1.15em; }
+#tip.mtip .mt-role { margin-top: 2px; color: #ffe9a8; font-weight: 800; font-size: 1.05em; }
+#tip.mtip .mt-main { margin-top: 8px; padding: 8px 12px; border-left: 4px solid #ffd76a; background: rgba(255, 215, 106, .1); color: #fff4cf; font-weight: 700; font-size: 1.08em; line-height: 1.45; }
+#tip.mtip .mt-sub { margin-top: 8px; color: #e2e7ea; font-size: .86em; }
+#tip.mtip .mt-card { margin-top: 6px; color: #b7c2c9; font-size: .78em; }
+#tip.mtip .mt-body { min-width: 0; flex: 1 1 auto; }
+html.mob #tip.mtip { width: 900px; font-size: 30px; }
+html.mob #tip.mtip img, html.mob #tip.mtip .rtip-ph { width: 240px; height: 332px; }
+/* 隱藏任務欄加寬到右邊的羅盤裝飾上（字才放得大）；手機版另有自己的位置 */
+html:not(.mob) #me .me-note { width: 52%; top: 49.2%; height: 17.2%; }
+#me .me-note .mis-line .gbtn.gb-mis, html:not(.mob) #me .me-note .mis-line .gbtn.gb-mis { width: 1.3em; height: 1.3em; font-size: .9em; margin: -.2em 0 -.2em .3em; border-width: 1px; }
+/* ===== 玩家欄拉高（2026-11-29 v0.3.27，使用者：「角色框的高度可以再稍微拉高一點，讓隱藏任務文字有三行空間」）=====
+   只有電腦版。面板圖用九宮格切法：圖中間（任務欄外框、頭像框中段）一條 4px 的橫帶拉長，上面的情報格、下面的已獲情報列不變形。
+   --mb＝面板圖原本比例的高度（寬 ÷ 1100 × 543）；上半的元件從上面量、下半的從下面量，跨過橫帶的（頭像、任務欄）跟著變高。 */
+html:not(.mob) { --dash-h: 236px; }
+html:not(.mob) #me { --mb: calc(var(--me-w) * 0.493636); }
+html:not(.mob) #me .pf.mine { font-size: calc(var(--mb) * .062); }
+html:not(.mob) #me .me-art { background: none; border: 0 solid transparent; border-image-source: var(--fsa5); border-image-slice: 316 550 223 550 fill; border-image-width: calc(var(--mb) * 0.581952) 50% calc(var(--mb) * 0.410681) 50%; border-image-repeat: stretch; }
+html:not(.mob) #me .me-flag { top: calc(var(--mb) * .1285); height: calc(var(--mb) * .1988); }
+html:not(.mob) #me .pf.mine .st { top: calc(var(--mb) * .3394); height: calc(var(--mb) * .0994); }
+html:not(.mob) #me .me-dual { top: calc(var(--mb) * .3273); height: calc(var(--mb) * .1139); }
+html:not(.mob) #me .pf.mine .sendmark { top: calc(var(--mb) * .43); }
+html:not(.mob) #me .pf.mine .av { top: calc(var(--mb) * .2036); bottom: calc(var(--mb) * .3625); height: auto; }
+html:not(.mob) #me .me-note { top: calc(var(--mb) * .492); bottom: calc(var(--mb) * .336); height: auto; }
+html:not(.mob) #me .pf.mine > .nm { top: auto; bottom: calc(var(--mb) * .2752); height: calc(var(--mb) * .0606); }
+html:not(.mob) #me .me-status { top: auto; bottom: calc(var(--mb) * .1795); height: calc(var(--mb) * .0545); }
+html:not(.mob) #me .me-slots .ms { top: auto; bottom: calc(var(--mb) * .1842); height: calc(var(--mb) * .0703); }
+/* 電腦版手牌加高（2026-11-29 v0.3.28，使用者：「手牌也能拉高一點沒關係」）：玩家欄拉高後手牌區高 215，118×164→133×185；選取時抬起 14% 剛好到玩家欄上緣 */
+html:not(.mob) #hand .card { --card-w: 133px; --card-h: 185px; }
 
 </style>
 <style>
@@ -2359,7 +2408,7 @@ FS.ASSETS = {"assets/cards/back.webp":{"type":"image/webp","b64":"UklGRvQ4AABXRU
 var FS = globalThis.FS || (globalThis.FS = {});
 (function (S) {
   'use strict';
-  S.VERSION = '0.3.24';
+  S.VERSION = '0.3.28';
   // 素材路徑：資料夾版直接用 assets/ 的檔案；離線單檔版（work/build_single.py 產生）把素材內嵌在 S.ASSETS，
   // 第一次用到時轉成記憶體裡的圖片網址（blob:），之後重複使用。所有在程式裡拼出來的素材路徑都要經過這裡。
   var blobs = {};
@@ -5784,8 +5833,8 @@ var FS = globalThis.FS || (globalThis.FS = {});
     main: xueranMain,
     resp: { when: ['received', 'announce'], can: function (g) { return xueranMain.can(g); }, pay: xueranMain.pay, resolve: function (g, q) { return R.xueran(g, q); } },
     ai: {
-      main: function (g, me) { return R.killTarget(g, me) != null; },
-      resp: function (g, me) { return R.killTarget(g, me) != null ? { val: 25 } : null; },
+      main: function (g, me) { return R.killTarget(g, me) != null && R.xueranSafe(g, me, 'main'); },
+      resp: function (g, me) { return R.killTarget(g, me) != null && R.xueranSafe(g, me, 'resp') ? { val: 25 } : null; },
       confirm: function () { return true; },
       card: function (g, me, req) {
         var t = R.aiXueranTarget(g, me, R.aliveSeats(g).filter(function (s) { return (req.given[s] || 0) < 2; }));
@@ -5796,6 +5845,17 @@ var FS = globalThis.FS || (globalThis.FS = {});
       target: function (g, me, req) { return R.aiXueranTarget(g, me, req.seats); }
     }
   });
+  // 黑玫瑰【凋零】（2026-11-28，標準以上）：翻開後每回合結束要燒自己一張真情報或棄兩張手牌，否則死亡。
+  // 量測（全場專家、指定黑玫瑰當特工 600 局）：132 局死於凋零——翻開時沒有真情報、手牌又不夠，回合結束就死
+  function hasBurnable(me) { return me.intel.some(function (c) { return isTrue(c) && !c.lock; }); }
+  R.diaolingRisk = function (g, me) { return me.role === 'heimeigui' && !me.hidden && AI.std(me) && !AI.STD_OFF.diaoling && !hasBurnable(me); };
+  // 用血染（會翻開角色）之前：沒有真情報可燒時，要確定撐得過自己回合結束（出牌階段用：手牌至少三張；別人回合用：至少一張，下回合還會抽兩張）
+  // 這一下就能完成任務（特工黑玫瑰：第二名存有真情報的人死亡）的話照用
+  R.xueranSafe = function (g, me, when) {
+    if (!AI.std(me) || AI.STD_OFF.diaoling || !me.hidden || hasBurnable(me)) return true;
+    if (me.identity === 'te') { var kt = R.killTarget(g, me); if (kt != null && R.deathValue(g, me, g.players[kt]) >= 85) return true; }
+    return me.hand.length >= (when === 'main' ? 3 : 1);
+  };
   R.aiXueranTarget = function (g, me, seats) {
     seats = seats.filter(function (s) {
       return s !== me.seat && AI.killRisk(g, me, g.players[s], 3, null, 2) < 0.08;
@@ -6105,6 +6165,8 @@ var FS = globalThis.FS || (globalThis.FS = {});
     o = Object.assign({}, o, { uses: o.uses.filter(function (u) { return R.aiIntelOk(g, me, u); }) });
     if (me.identity === 'te' && me.role && R.mRole(me) === 'laogui' && me.hand.length < 6)   // 老鬼特工：死亡時要有五張手牌，先囤牌（只用會抽牌的）
       o = Object.assign({}, o, { uses: o.uses.filter(function (u) { return u.name === 'zengyuan' || u.name === 'jimi'; }), skills: [] });
+    if (R.diaolingRisk(g, me) && me.hand.length < 4)   // 黑玫瑰翻開後沒有真情報可燒：手牌留到回合結束（凋零要棄兩張；這回合還要傳出一張）
+      o = Object.assign({}, o, { uses: o.uses.filter(function (u) { return u.name === 'zengyuan' || u.name === 'jimi'; }) });
     for (var i = 0; i < (o.skills || []).length; i++) { var d = SK[o.skills[i].sk]; if (d.ai && d.ai.main && d.ai.main(g, me)) return { type: 'skill', sk: o.skills[i].sk }; }
     var alts = o.uses.filter(function (u) { return u.alt === 'kaowen'; });
     if (alts.length) {   // 拷問：問看不透的人，或逼敵人棄牌
@@ -6275,7 +6337,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
     p.flags.coveredPublic = true;
     var r = S.RoleById[p.flags.covered];
     await g.emit('coveredReveal', { seat: p.seat, role: r.id });
-    await g.log(p.name + ' 的【絕密任務】公開：蓋著的角色是 ' + r.name + '，任務「' + r.mission + '」', { cls: 'sys' });
+    await g.log(p.name + ' 的【絕密任務】公開：蓋著的角色是 ' + r.name + '，任務「' + R.missionPlain(r.id) + '」', { cls: 'sys' });
   };
   // 絕密任務：開局隨機抽一張沒上場的角色蓋著（抽到職業殺手、禮服蒙面、黃雀重抽）
   def('juemi', {
@@ -6288,13 +6350,30 @@ var FS = globalThis.FS || (globalThis.FS = {});
         var r = pool[Math.floor(g.rand() * pool.length)];
         q.flags.covered = r.id;
         await g.emit('covered', { seat: q.seat, role: r.id });
-        await g.log(q.name + ' 的【絕密任務】：蓋著的角色是 ' + r.name + '，任務「' + r.mission + '」', { only: [q.seat], pub: q.name + ' 抽了一張角色牌蓋在身份牌下（絕密任務）' });
+        await g.log(q.name + ' 的【絕密任務】：蓋著的角色是 ' + r.name + '，任務「' + R.missionPlain(r.id) + '」', { only: [q.seat], pub: q.name + ' 抽了一張角色牌蓋在身份牌下（絕密任務）' });
       } } }
   });
+  // 遊戲中顯示的任務文字（2026-11-28，使用者：「藍情報|紅情報，常常會以為是藍情報和紅情報，應該要提醒說是藍情報或紅情報，如簡介有類似的誤導，需要多加說明」）：
+  // 卡面「三張潛伏／軍情情報」的斜線是「或」＝同一種顏色三張；改用紅／藍寫清楚。卡面原文只在攻略、說明框裡另列「卡面：」
+  S.MISSION_PLAIN = {
+    laoqiang: '存有三張紅情報或三張藍情報（同色三張，不是紅藍混合），且無人死亡',
+    beileimao: '牌庫首次抽光前，存有三張紅情報或三張藍情報（同色三張，不是紅藍混合）',
+    fuermosi: '牌庫首次抽光前，存有三張紅情報或三張藍情報（同色三張，不是紅藍混合）',
+    yidianyuan: '他人宣勝時，你存有兩張紅情報或兩張藍情報（同色兩張，不是一紅一藍）',
+    qibai: '他人宣勝時，你存有兩張紅情報或兩張藍情報（同色兩張，不是一紅一藍）',
+    dameinv: '存有兩張紅情報＋一張藍情報（兩紅一藍）',
+    emeifeng: '存有兩張藍情報＋一張紅情報（兩藍一紅）',
+    laojin: '存有紅情報、藍情報各兩張（兩紅兩藍）',
+    gangtie: '存有三張真情報（紅、藍、雙色都算），且無人死亡',
+    fuping: '死亡時存有三張真情報（紅、藍、雙色都算）'
+  };
+  S.MISSION_DUAL = { laoqiang: 1, beileimao: 1, fuermosi: 1, yidianyuan: 1, qibai: 1, dameinv: 1, emeifeng: 1, laojin: 1 };   // 要看顏色的任務：雙色情報可以當紅或藍
+  S.DUAL_NOTE = '雙色情報可以當紅或當藍，但一張只算一次';
+  R.missionPlain = function (id) { return S.MISSION_PLAIN[id] || (S.RoleById[id] ? S.RoleById[id].mission : ''); };
   R.missionText = function (p) {
     if (!p.role) return '';
-    if (p.role === 'xiangshui') return p.flags.covered ? '絕密任務：' + S.RoleById[p.flags.covered].mission + '（蓋著的是 ' + S.RoleById[p.flags.covered].name + '）' : '絕密任務';
-    return S.RoleById[p.role].mission;
+    if (p.role === 'xiangshui') return p.flags.covered ? '絕密任務：' + R.missionPlain(p.flags.covered) + '（蓋著的是 ' + S.RoleById[p.flags.covered].name + '）' : '絕密任務';
+    return R.missionPlain(p.role);
   };
 
   // 電腦自己記得的身分（試探、拷問、僱傭關係看到的、死亡或翻開公開的）。電腦不能讀引擎的 g.know
@@ -6687,6 +6766,14 @@ var FS = globalThis.FS || (globalThis.FS = {});
     var risk = R.agentRisk(g, me, q, c);
     return v - (AI.expert(me) && c !== 'black' ? 2.5 : 1) * risk;
   };
+  // 黑玫瑰翻開後沒有真情報可燒：自己收到真情報＝回合結束不必棄兩張手牌（凋零），當成保命
+  AI.STD.dlTrue = 40;   // 試過 15、80：差不多。另試過「別人回合不為別人的事花手牌」（手牌 1～3 張以下）：凋零死亡 96→90～93、勝場不變，不加
+  var recvDl = AI.recvVal;
+  AI.recvVal = function (g, me, q, c) {
+    var v = recvDl(g, me, q, c);
+    if (q === me && c !== 'black' && R.diaolingRisk(g, me)) v += AI.STD.dlTrue;
+    return v;
+  };
   AI.pickBurn = function (g, me, intels) {
     if (me.identity !== 'te' || !me.role) return basePickBurn(g, me, intels);
     var best = null;
@@ -7015,7 +7102,9 @@ var FS = globalThis.FS || (globalThis.FS = {});
     var key = target.dataset.tip, g = UI.game;
     if (!key) return;
     var tip = $('tip'), k0 = key.charAt(0);
-    if (k0 === 'r' || k0 === 'R') { var rh = UI.roleTipHTML(key); if (!rh) return; tip.innerHTML = rh; }
+    tip.classList.toggle('mtip', k0 === 'M');
+    if (k0 === 'M') { var mh = g ? UI.missionTipHTML(g.players[+key.slice(1)]) : ''; if (!mh) return; tip.innerHTML = mh; }
+    else if (k0 === 'r' || k0 === 'R') { var rh = UI.roleTipHTML(key); if (!rh) return; tip.innerHTML = rh; }
     else {
       var c = S.cardById(+key.slice(1));
       if (g) {   // 用這一局的牌（標記可能被關閉）
@@ -7051,7 +7140,8 @@ var FS = globalThis.FS || (globalThis.FS = {});
     r.skills.forEach(function (x) {
       h += '<div class="rsk"><b>' + x.name + tagName(x.tag) + '</b>' + esc(x.text) + (x.tag ? '<span class="rsk-n">' + (x.tag === 'hide' ? '暴露（面朝上）時才能用，用了會隱藏角色' : '隱藏（面朝下）時才能用，用了會暴露角色') + '</span>' : '') + '</div>';
     });
-    h += '<div class="th">機密任務（身分是特工時的勝利條件）：' + esc(r.mission) + (S.Guide && S.Guide[id] ? '　難度 ' + UI.starsHTML(S.Guide[id].stars) : '') + '</div>';
+    h += '<div class="th">機密任務（身分是特工時的勝利條件）：' + esc(S.R.missionPlain(id)) + (S.Guide && S.Guide[id] ? '　難度 ' + UI.starsHTML(S.Guide[id].stars) : '') + '</div>';
+    if (S.MISSION_PLAIN[id]) h += '<div class="th mis-card">卡面：' + esc(r.mission) + (S.MISSION_DUAL[id] ? '（' + S.DUAL_NOTE + '）' : '') + '</div>';
     if (S.Guide && S.Guide[id]) h += '<div class="th gb-hint"><b class="gb-dot">！</b>點' + (p ? '角色圖' : '牌') + '右上角的黃色「！」看攻略：定位、技能白話、任務難度、常見問題</div>';
     if (!r.ready) h += '<div class="th">這個角色還沒做好，暫時不會發到牌桌上。</div>';
     return h + '</div>';
@@ -7314,25 +7404,68 @@ var FS = globalThis.FS || (globalThis.FS = {});
   }
   // 自己玩家欄的文字：名字、狀態、陣營目標與進度、雙色數
   var GOAL = { jun: '湊滿三張藍情報', qian: '湊滿三張紅情報', te: '完成機密任務' };
+  // 自己玩家欄用的任務文字：致命香水寫成「絕密任務（角色）：任務」，比結算表的寫法短
+  function misShort(p) {
+    if (p.role === 'xiangshui') return coverOk(p) ? '絕密任務（' + S.RoleById[p.flags.covered].name + '）：' + S.R.missionPlain(p.flags.covered) : '絕密任務（還沒揭曉）';
+    return p.role ? S.R.missionText(p) : '';
+  }
+  // 自己的致命香水：抽到的角色要等絕密任務框按「知道了」之後才在玩家欄、攻略顯示（使用者 2026-11-29：「底下會提前劇透，不要劇透」）
+  function coverOk(p) { return !!p.flags.covered && (p.seat !== UI.me || !!UI.coverSeen); }
+  UI.coverOk = coverOk;
   UI.renderMine = function (f, p, c) {
     var col = S.CAMP_COLOR[p.identity], own = col ? c[col] + c.dual : 0;
     f.querySelector('.me-status').className = 'me-status' + (p.alive ? '' : ' dead');
     f.querySelector('.me-status span').textContent = '狀態：' + (p.alive ? '正常' : '陣亡');
     f.querySelector('.mynote-tile').innerHTML = UI.badge(p.identity, 'tile');
-    var g0 = UI.game, mis = g0 && g0.useRoles && p.role ? S.R.missionText(p) : '';
-    if (p.identity === 'te') {
-      var nt = f.querySelector('.me-note');
-      var mg = p.role && S.Guide && S.Guide[p.role] ? UI.guideBtn(p.role, 'gb-mis', ' data-focus="mission"') : '';
-      nt.innerHTML = '<div class="mis-line"><b class="camp-te">特工</b>：<span class="mis' + (mis.length > 24 ? ' long' : '') + '">' + esc(mis || '（沒有角色）') + '</span>' + mg + '</div><div>' +
-        (c.black >= 2 && p.alive ? '<span class="warnline">⚠ 再一張就死</span>　' : '或') + '六張真情報 <b class="hl-g">' + c.true + '</b>／6</div>';
-      nt.title = '機密任務：' + (mis || '') + '；或存有六張真情報（雙色只算一張）';
+    var g0 = UI.game, nt = f.querySelector('.me-note');
+    var warn = c.black >= 2 && p.alive ? '<div><span class="warnline">⚠ 再一張假情報就死亡</span></div>' : '';
+    // 隱藏任務欄（使用者 2026-11-29）：「隱藏任務至少要能看完整一點，6 張真情報不一定要寫上去，教學有就可以了」「當我移到隱藏任務時就會顯示」
+    // 「軍情與潛伏就自動暗掉，只有特工顯示」「致命香水如是軍情或潛伏，只顯示絕密任務的內容，不須寫軍情的勝法」「顯示一個框來展示隱藏任務的所有內容，太小字會讓眼力不好的看不到」
+    // ——特工、致命香水：任務整句換行顯示、「！」接在句尾；滑鼠移上去（手機長按）跳出大字的任務框（data-tip M）。其他軍情、潛伏：欄位變暗。
+    nt.classList.remove('dim'); nt.dataset.tip = 'M' + p.seat; nt.removeAttribute('title');
+    if (!g0 || !g0.useRoles) {   // 沒有角色牌（新手玩法）：沒有隱藏任務，照舊寫陣營目標
+      delete nt.dataset.tip;
+      nt.innerHTML = '<div><b class="camp-' + p.identity + '">' + S.CAMP[p.identity] + '</b>・目標：' + GOAL[p.identity] + '</div>' + warn;
       return;
     }
-    if (p.role === 'xiangshui' && mis) mis = '<div class="mis-line"><span class="mis' + (mis.length > 24 ? ' long' : '') + '">' + esc(mis) + '（完成就單獨獲勝）</span>' + (S.Guide ? UI.guideBtn('xiangshui', 'gb-mis', ' data-focus="mission"') : '') + '</div>'; else mis = '';
-    var warn = c.black >= 2 && p.alive ? '<div><span class="warnline">⚠ 再一張假情報就死亡</span></div>' : '';
-    var goal = '<div><b class="camp-' + p.identity + '">' + S.CAMP[p.identity] + '</b>・目標：' + GOAL[p.identity] + '</div>';   // 張數看上排方塊
-    // 最多兩行：有絕密任務時＝（警告或目標）＋任務；沒有時＝目標＋警告
-    f.querySelector('.me-note').innerHTML = mis ? (warn || goal) + mis : goal + warn;
+    if (p.identity === 'te' || p.role === 'xiangshui') {
+      var gid = p.role === 'xiangshui' ? (coverOk(p) ? p.flags.covered : 'xiangshui') : p.role;   // 「！」看任務那個角色的攻略（香水看蓋著的那張；還沒揭曉時看香水自己）
+      var mg = gid && S.Guide && S.Guide[gid] ? UI.guideBtn(gid, 'gb-mis', ' data-focus="mission"') : '';
+      var mt = p.role ? misShort(p) : '（沒有角色）';
+      var head = p.identity === 'te' ? '<b class="camp-te">特工</b>：' : '';
+      nt.innerHTML = '<div class="mis-line"><span class="mis' + (mt.length > 30 ? ' long' : '') + '">' + head + esc(mt) + mg + '</span></div>' + warn;
+      return;
+    }
+    nt.classList.add('dim');
+    nt.innerHTML = '<div class="mis-none">隱藏任務：無</div>' + warn;
+  };
+  // 隱藏任務框（data-tip 'M'＋座位，只給自己）：大字列出任務的全部內容
+  UI.missionTipHTML = function (p) {
+    if (!p || p.seat !== UI.me) return '';
+    var g = UI.game, h, id = null, title, lines = [];
+    if (p.identity !== 'te' && p.role !== 'xiangshui') {
+      return '<div class="mt-body"><div class="tt">隱藏任務：無</div><div class="mt-main">你是<b class="camp-' + p.identity + '">' + S.CAMP[p.identity] + '</b>，沒有隱藏任務。</div>' +
+        '<div class="mt-sub">勝利條件：' + GOAL[p.identity] + '。只有特工的角色牌任務、致命香水抽到的絕密任務才是隱藏任務。</div></div>';
+    }
+    if (p.role === 'xiangshui') {
+      title = '絕密任務（只有你看得到）';
+      if (coverOk(p)) id = p.flags.covered;
+      lines.push(p.identity === 'te' ? '你是特工：照特工規則，完成就獲勝，和同時完成的特工一起贏。' : '完成就單獨獲勝；跟自己陣營的勝利同時達成時，陣營一起贏。');
+      if (id && p.identity !== 'te' && (id === 'qibai' || id === 'yidianyuan')) lines.push('敵方陣營宣勝時你存有兩張同色，就攔下並單獨獲勝。');
+    } else { title = '機密任務（特工的勝利條件）'; id = p.role; lines.push('完成就獲勝；和同時完成任務的特工一起贏。'); }
+    if (p.identity === 'te') lines.push('另一個勝法：存有六張真情報（雙色只算一張）。');
+    var art = id ? S.R.fullImg(id) : null;
+    h = (art ? '<img src="' + art + '" alt="">' : '<div class="rtip-ph back">？</div>') + '<div class="mt-body"><div class="tt">' + title + '</div>';
+    if (!id) h += '<div class="mt-main">' + (p.flags.covered ? '還沒揭曉：看完絕密任務的說明框才會顯示。' : '開局會抽一張角色牌蓋著，它的任務就是你的絕密任務。') + '</div>';
+    else {
+      var r = S.RoleById[id];
+      h += '<div class="mt-role">' + r.name + (S.Guide && S.Guide[id] ? '　難度 ' + UI.starsHTML(S.Guide[id].stars) : '') + '</div><div class="mt-main">' + esc(S.R.missionPlain(id)) + '</div>';
+      if (S.MISSION_DUAL[id]) h += '<div class="mt-sub">' + S.DUAL_NOTE + '。</div>';
+      if (S.MISSION_PLAIN[id]) h += '<div class="mt-card">卡面：' + esc(r.mission) + '</div>';
+    }
+    h += lines.map(function (x) { return '<div class="mt-sub">' + x + '</div>'; }).join('');
+    if (id && S.Guide && S.Guide[id]) h += '<div class="mt-sub gb-hint">點任務旁的黃色「！」看 ' + S.RoleById[id].name + ' 的攻略</div>';
+    return h + '</div>';
   };
   // 自己的「已獲情報數」：紅 3 格、雙色 2 格、藍 3 格、黑 2 格；超過格數時最後一格寫 ×張數
   UI.renderMySlots = function (f, p) {
@@ -8403,13 +8536,19 @@ var FS = globalThis.FS || (globalThis.FS = {});
       UI.renderFrames();
       var me0 = g.players[UI.me], how = me0.identity === 'te' ? '你是特工：照特工規則，完成就獲勝，和同時完成的特工一起贏'
         : '完成就單獨獲勝；跟自己陣營的勝利同時達成時，陣營一起贏' + (d.role === 'qibai' || d.role === 'yidianyuan' ? '<br>敵方陣營宣勝時你存有兩張同色，就攔下並單獨獲勝' : '');
-      await UI.toast('<span class="tl">絕密任務</span>　你蓋著的角色是 <b>' + S.RoleById[d.role].name + '</b><br>任務：' + esc(S.RoleById[d.role].mission) + '<br><span class="sub">' + how + '</span>', 3.2);
+      // 使用者 2026-11-28：絕密任務要給玩家確認才能關閉，也要有「！」看簡介（簡介＝那個角色的攻略，不另寫）
+      var body = '<span class="tl">絕密任務</span>　你蓋著的角色是 <b>' + S.RoleById[d.role].name + '</b>' + (S.Guide && S.Guide[d.role] ? UI.guideBtn(d.role, 'gb-mis', ' data-focus="mission"') : '') +
+        '<br>任務：' + esc(S.R.missionPlain(d.role)) + (S.MISSION_DUAL[d.role] ? '<br><span class="sub">' + S.DUAL_NOTE + '</span>' : '') + '<br><span class="sub">' + how + '</span>' +
+        '<br><span class="sub">只有你看得到；之後可以點自己玩家欄任務旁的黃色「！」再看一次</span>';
+      var art = S.R.fullImg(d.role);   // 使用者 2026-11-29：「絕密任務也顯示所抽到的角色卡圖」
+      await UI.toastWait(art ? '<div class="row cv-row"><img class="cv-art" src="' + art + '" alt="' + S.RoleById[d.role].name + '"><div class="cv-txt">' + body + '</div></div>' : body);
+      UI.coverSeen = true; UI.renderFrames();   // 看完才把抽到的角色寫進玩家欄（不提前劇透）
     },
     // 致命香水死亡：公開蓋著的角色（規則：死亡或宣勝前不公開）
     coveredReveal: async function (d) {
       var r = S.RoleById[d.role];
       UI.addClue(d.seat, '絕密任務：' + r.name);
-      UI.feed(d.seat, UI.who(d.seat) + ' 的絕密任務公開：蓋著的是 <b>' + esc(r.name) + '</b>（' + esc(r.mission) + '）', 'skill');
+      UI.feed(d.seat, UI.who(d.seat) + ' 的絕密任務公開：蓋著的是 <b>' + esc(r.name) + '</b>（' + esc(S.R.missionPlain(r.id)) + '）', 'skill');
       await UI.slow(0.9);
     },
     intelSwap: async function (d) { UI.renderAll(); UI.feed(d.a, UI.who(d.a) + ' 和 ' + UI.who(d.b) + ' 互換一張情報（合謀）', 'intel'); await UI.slow(0.9); },
@@ -8867,7 +9006,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
   };
   UI.init = function (g, o) {
     UI.fitWatch();
-    UI.game = g; UI.me = o.humanSeat; UI.guess = {}; UI.pending = null; UI.handState = null; UI.tgt = UI.tgtIntel = null;
+    UI.game = g; UI.me = o.humanSeat; UI.guess = {}; UI.coverSeen = false; UI.pending = null; UI.handState = null; UI.tgt = UI.tgtIntel = null;
     $('log').innerHTML = ''; $('modal').classList.add('hidden'); $('modal').innerHTML = ''; $('toast').classList.add('hidden'); $('toast').classList.remove('wait');
     if (UI.toastWaitKey) { document.removeEventListener('keydown', UI.toastWaitKey, true); UI.toastWaitKey = null; }   // 上一局還停在說明框就離開了
     Object.keys(UI.sayTimers || {}).forEach(function (k) { clearTimeout(UI.sayTimers[k]); });
@@ -8928,7 +9067,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
     }).join('') + (r.status ? '<div class="gnote">' + esc(S.GuideStatus) + '</div>' : '') +
       '<h3>打法</h3><p class="gplay">' + esc(gd.play) + '</p>';
     var me = g && g.players[UI.me] && g.players[UI.me].role === id ? g.players[UI.me] : null, cover = '';   // 自己的角色：加上自己的任務資訊
-    if (me && me.role === 'xiangshui' && me.flags.covered && S.Guide[me.flags.covered]) {   // 只有自己看得到蓋著的角色
+    if (me && me.role === 'xiangshui' && coverOk(me) && S.Guide[me.flags.covered]) {   // 只有自己看得到蓋著的角色
       var cv = S.RoleById[me.flags.covered], cg = S.Guide[cv.id];
       cover = '<div class="gcover"><b>你蓋著的是 ' + cv.name + '</b>' + UI.starsHTML(cg.stars) + '<span class="gword">' + S.GuideStarWord[cg.stars] + '</span><p>' + esc(cg.mission) + '</p>' +
         '<button type="button" class="gi-chip" data-gopen="' + cv.id + '">看 ' + cv.name + ' 的攻略</button></div>';
@@ -8936,7 +9075,8 @@ var FS = globalThis.FS || (globalThis.FS = {});
     var amTe = me && me.identity === 'te';
     var right = '<h3 class="gmis-h">機密任務 ' + UI.starsHTML(gd.stars) + '<span class="gword">' + S.GuideStarWord[gd.stars] + '</span></h3>' +
       '<div class="gmis' + (o && o.focus === 'mission' ? ' focus' : '') + '">' + (amTe ? '<b class="gyou">你是特工：這就是你的勝利條件</b>' : '') + '<p>' + esc(gd.mission) + '</p>' +
-      '<small>卡面：' + esc(r.mission) + '</small><small>電腦當特工的勝率：' + gd.rate + '%</small></div>' + cover +
+      '<small>卡面：' + esc(r.mission) + '</small>' + (r.mission.indexOf('／') >= 0 ? '<small class="gor">卡面的「潛伏／軍情」是「或」：同一種顏色湊滿（例如全部都是紅），不是紅藍混合。潛伏＝紅、軍情＝藍。</small>' : '') +
+      (S.MISSION_DUAL[id] ? '<small>' + S.DUAL_NOTE + '。</small>' : '') + '<small>電腦當特工的勝率：' + gd.rate + '%</small></div>' + cover +
       '<div class="gnote">' + esc(S.GuideMission) + '<br>' + esc(S.GuideRateNote) + '</div>' +
       '<h3>常見問題</h3>' + S.GuideQA.filter(function (x) { return !x.status || r.status; }).map(function (x) {
         return '<details class="gqa"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>';
