@@ -431,6 +431,8 @@ html.mob .card.mid { --card-w: 96px; --card-h: 133px; }
 .dp-mode { font-size: .95em; color: #dfe6ea; text-shadow: 0 1px 3px #000; }
 .dp-cancel { height: calc(var(--btn-h) * .8); min-width: 140px; }
 .pf.dp-lift { z-index: 61; cursor: pointer; }
+#dirpick.dp-done .dp-opt:not(.dp-picked), #dirpick.dp-done .dp-cancel:not(.dp-picked) { opacity: .4; }   /* 觸控選定後留 0.25 秒：選到的亮、其他變暗 */
+#dirpick .dp-picked { filter: brightness(1.35) drop-shadow(0 0 10px rgba(255, 255, 255, .55)); }
 .pf.dp-ccw { border-color: #4cc9ff; box-shadow: 0 0 0 4px #4cc9ff, 0 0 30px 8px rgba(76, 201, 255, .65); }
 .pf.dp-cw { border-color: #ffb347; box-shadow: 0 0 0 4px #ffb347, 0 0 30px 8px rgba(255, 179, 71, .65); }
 .pf.dp-ccw.dp-cw { box-shadow: 0 0 0 4px #4cc9ff, 0 0 0 8px #ffb347, 0 0 30px 8px rgba(255, 255, 255, .4); }
@@ -2408,7 +2410,7 @@ FS.ASSETS = {"assets/cards/back.webp":{"type":"image/webp","b64":"UklGRvQ4AABXRU
 var FS = globalThis.FS || (globalThis.FS = {});
 (function (S) {
   'use strict';
-  S.VERSION = '0.3.28';
+  S.VERSION = '0.3.33';
   // 素材路徑：資料夾版直接用 assets/ 的檔案；離線單檔版（work/build_single.py 產生）把素材內嵌在 S.ASSETS，
   // 第一次用到時轉成記憶體裡的圖片網址（blob:），之後重複使用。所有在程式裡拼出來的素材路徑都要經過這裡。
   var blobs = {};
@@ -3226,13 +3228,22 @@ var FS = globalThis.FS || (globalThis.FS = {});
         await this.emit('mimiResult', { entry: e, color: color, has: false, void: true, sender: s.seat, cards: null });
         return;
       }
+      // 紀錄寫「有效─X色」或「無效─觀看手牌」（使用者 2026-11-29：紀錄是給玩家復盤用的；暗號的顏色仍只寫給下暗號與被下暗號的兩人）
       var has = s.hand.some(function (c) { return S.colorMatch(c, color); });
-      var ct = { red: '紅色情報', blue: '藍色情報', black: '假情報' }[color];
+      var ct = { red: '紅色情報', blue: '藍色情報', black: '假情報' }[color], cw = { red: '紅色', blue: '藍色', black: '黑色（假情報）' }[color], code = '「' + S.CODES[e.arg] + '」';
+      if (trig.forceCard) {
+        // 技能優先於卡面（使用者 2026-11-29：「技能＞卡面」「看他是否用技能，用了：技能優先，沒用就卡片」）：
+        // 已經有【緊急下達】指定要傳的牌——秘密下達照常判斷有效／無效（無效時照樣檢視手牌），但不限制顏色；電腦不拿這次暗號推理（skillFirst）
+        if (has) await this.log(u.name + ' 的秘密下達' + code + '有效─' + cw + '；但【緊急下達】是技能，優先：' + s.name + ' 照指定的牌傳', { only: both, pub: u.name + ' 的秘密下達有效；但【緊急下達】是技能，優先：' + s.name + ' 照指定的牌傳' });
+        else await this.log(u.name + ' 的秘密下達' + code + '無效─觀看手牌：' + s.name + ' 沒有' + ct + '，' + u.name + ' 檢視了他的手牌', { only: both, pub: u.name + ' 的秘密下達無效─觀看手牌：' + u.name + ' 檢視了 ' + s.name + ' 的手牌' });
+        await this.emit('mimiResult', { entry: e, color: color, has: has, sender: s.seat, cards: has ? null : s.hand.slice(), skillFirst: true });
+        return;
+      }
       if (has) {
         trig.constraint = { color: color, by: u.seat };
-        await this.log('暗號「' + S.CODES[e.arg] + '」＝' + ct + '：' + s.name + ' 必須傳出' + ct, { only: both, pub: s.name + ' 必須依暗號傳出對應的情報' });
+        await this.log(u.name + ' 的秘密下達' + code + '有效─' + cw + '：' + s.name + ' 必須傳出' + ct, { only: both, pub: u.name + ' 的秘密下達有效：' + s.name + ' 必須依暗號傳出對應的情報' });
       } else {
-        await this.log('暗號「' + S.CODES[e.arg] + '」＝' + ct + '：' + s.name + ' 沒有' + ct + '，' + u.name + ' 檢視了他的手牌', { only: both, pub: s.name + ' 沒有對應的情報，' + u.name + ' 檢視了他的手牌' });
+        await this.log(u.name + ' 的秘密下達' + code + '無效─觀看手牌：' + s.name + ' 沒有' + ct + '，' + u.name + ' 檢視了他的手牌', { only: both, pub: u.name + ' 的秘密下達無效─觀看手牌：' + u.name + ' 檢視了 ' + s.name + ' 的手牌' });
       }
       await this.emit('mimiResult', { entry: e, color: color, has: has, sender: s.seat, cards: has ? null : s.hand.slice() });
     }
@@ -3288,26 +3299,27 @@ var FS = globalThis.FS || (globalThis.FS = {});
         await this.emit('draw', { seat: p.seat, n: 1, cards: [top], why: 'intel' });
         await this.log(p.name + ' 沒有手牌，抽牌庫頂一張當情報');
       }
-      var opts = this.intelOptions(p, trig.constraint);
+      var cons = trig.constraint && !trig.constraint.overridden ? trig.constraint : null;   // 被【緊急下達】（技能）蓋過的暗號不再限制
+      var opts = this.intelOptions(p, cons);
       if (trig.forceCard) {   // 緊急下達：必須傳出指定的那張
         var fc = opts.filter(function (o) { return o.cardId === trig.forceCard.cardId; });
         if (fc.length) opts = fc;
       }
       var r = null;
       // 被秘密下達（或緊急下達）之後情況變了（下暗號的人知道顏色）：電腦出牌階段先想好的傳法不沿用，重新決定（2026-11-26）
-      if (pre && !fromDeck && !trig.constraint && !trig.forceCard && this.checkIntel(opts, pre)) r = pre;
+      if (pre && !fromDeck && !cons && !trig.forceCard && this.checkIntel(opts, pre)) r = pre;
       if (!r) {
-        r = await this.ask(p, { type: 'intel', options: opts, constraint: trig.constraint, forceCard: trig.forceCard || null });
+        r = await this.ask(p, { type: 'intel', options: opts, constraint: cons, forceCard: trig.forceCard || null });
         if (!this.checkIntel(opts, r)) { this.bad(p.name + ' 選的情報不合法 ' + JSON.stringify(r)); r = this.autoIntel(p, opts); }
       }
       var card = this.take(p, this.findHand(p, r.cardId));
       p.stats.sent++;
       var t = this.transit = {
         id: ++this.uid, card: card, sender: p.seat, mode: r.mode, dir: r.mode === 'zhi' ? 1 : (r.dir || 1), target: r.mode === 'zhi' ? r.target : null,
-        faceUp: r.mode === 'wen', holder: null, replaced: false, killer: p.seat, seen: new Set([p.seat]), known: {},
-        constrained: !!trig.constraint, transferBy: null, swapBy: null, interceptBy: null
+        faceUp: r.mode === 'wen', holder: null, replaced: false, killer: p.seat, seen: new Set([p.seat]), known: {}, dir0: r.mode === 'zhi' ? 1 : (r.dir || 1),
+        constrained: !!cons, transferBy: null, swapBy: null, interceptBy: null
       };
-      if (trig.constraint) t.known[trig.constraint.by] = trig.constraint.color;   // 下暗號的人知道顏色
+      if (cons) t.known[cons.by] = cons.color;   // 下暗號的人知道顏色
       await this.emit('send', { seat: p.seat, mode: t.mode, dir: t.dir, target: t.target, card: card });
       var how = S.MODE_TEXT[t.mode] + (t.mode === 'zhi' ? '給 ' + this.N(t.target) : (t.dir === 1 ? '（往右手邊）' : '（往左手邊）'));
       await this.log(p.name + ' 以' + how + '傳出 ' + S.cardText(card), t.faceUp ? null : { only: [p.seat], pub: p.name + ' 以' + how + '傳出一份情報' });
@@ -3416,7 +3428,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
     async receive(p, forced) {
       var t = this.transit, card = t.card;
       var ctx = {
-        mode: t.mode, sender: t.sender, zhiTarget: t.target, transferBy: t.transferBy, swapBy: t.swapBy, interceptBy: t.interceptBy,
+        mode: t.mode, dir0: t.dir0, sender: t.sender, zhiTarget: t.target, transferBy: t.transferBy, swapBy: t.swapBy, interceptBy: t.interceptBy,
         locked: this.turn.locked.has(p.seat), forced: !!forced, wasFaceUp: t.faceUp, returned: p.seat === t.sender, constrained: t.constrained,
         declare: t.declare || null, declarer: t.declarer == null ? null : t.declarer
       };
@@ -3625,6 +3637,12 @@ var FS = globalThis.FS || (globalThis.FS = {});
   };
   AI.foe = function (g, me, seat) { return seat !== me.seat && AI.pAlly(g, me, seat) <= AI.attackP(g, me) + 1e-9; };
   // 對某人做壞事的價值係數：確定是敵人＝1，在門檻上＝0，再像自己人就是負的（打錯自己人的代價放大）
+  // 致命的一擊（第三張假情報、技能殺人）要更有把握（2026-11-29，使用者：血染誤殺隊友）：門檻乘 AI.STD.killMargin（1＝和一般攻擊一樣，只有標準以上）
+  AI.killTh = function (g, me) { return AI.attackP(g, me) * (AI.std(me) && !AI.STD_OFF.killMargin ? AI.STD.killMargin : 1); };
+  AI.killHostile = function (g, me, pa) {
+    var th = AI.killTh(g, me);
+    return th <= 0 ? 1 - pa : (1 - pa) - pa * (1 - th) / th;
+  };
   AI.hostile = function (g, me, pa) {
     var th = AI.attackP(g, me);
     return th <= 0 ? 1 - pa : (1 - pa) - pa * (1 - th) / th;
@@ -3672,8 +3690,19 @@ var FS = globalThis.FS || (globalThis.FS = {});
   // 標準：work/infercal.js 在新手 300 局（4／5／6／8 人）上校正（2026-11-27）：Brier 0.163→0.134、猜對 76.2%→78.9%。
   // 傳出的顏色是很強的線索（原本低估約 4 倍）；自願收下翻開的真情報幾乎沒有參考價值（潛伏也會防守收藍）；新加：調虎離山擋掉看得到的真情報
   AI.WSTD = Object.assign({}, AI.W, { sendColor: 1.6, choiceBase: 0.9, choiceSlope: 0.24, looseBlack: -1, aimedTrue: 0.5, takeFaceUp: 0, burnBlack: 4, weixian: -1.2, negate: -1.4, divertTrue: 1.5,
-    rejectAimed: -0.6, mimiColor: 4 });   // 第二批：秘密下達生效後傳出的顏色＝下暗號的人要的顏色（電腦一律下自己顏色，校正最佳是 8；真人可能故意下別的，取 4）
+    rejectAimed: -0.6, mimiColor: 4, dumpAlly: 1.6, dumpRel: 1.0, sendToward: 0.5 });   // dumpAlly／dumpRel：丟色給隊友（2026-11-29，只有標準以上）   // 第二批：秘密下達生效後傳出的顏色＝下暗號的人要的顏色（電腦一律下自己顏色，校正最佳是 8；真人可能故意下別的，取 4）
   AI.wOf = function (me) { return AI.std(me) && !AI.STD_OFF.infer ? AI.WSTD : AI.W; };
+  // 標準以上（2026-11-29，使用者：「好，繼續」讓電腦看懂其他真人打法）：傳出顏色 c 的證據要看「第一站是誰」——
+  // 第一站（直達＝目標；密電、文本＝傳出方向的下一位）在我看來是 c 色的敵方，這張比較像是丟給他當隊友（真人常這樣避免情報外流），
+  // 傳出的人反而不是 c 色陣營：證據打折，把握夠時反過來。W.sendToward＝0 就是原本的算法
+  function towardK(g, me, x, A, c, W) {
+    if (!W.sendToward || me.identity === 'te' || (c !== 'red' && c !== 'blue') || x.transferBy != null || x.interceptBy != null) return 1;
+    var F = x.mode === 'zhi' ? x.zhiTarget : (x.dir0 ? g.next(A, x.dir0) : null);
+    if (F == null || F === A) return 1;
+    var pa = F === me.seat ? 1 : AI.pAlly(g, me, F), q = myCol(me) === c ? pa : 1 - pa;   // q＝我認為第一站是 c 色陣營的機率
+    if (q >= 0.5) return 1;
+    return 1 - W.sendToward * (0.5 - q) * 4 * (x.mode === 'zhi' ? 1 : 0.6);
+  }
   AI.obs = {
     receive: function (g, me, m, d) {
       var W = AI.wOf(me), c = d.card.color, x = d.ctx, X = d.seat;
@@ -3682,12 +3711,23 @@ var FS = globalThis.FS || (globalThis.FS = {});
       // 傳出什麼顏色只是弱證據：手上可能剛好沒有自己的顏色（使用者 2026-11-24：沒有藍情報只好傳紅）。
       // 手牌越少越可能是沒得選；傳回自己手上被迫收下也不多算
       var choice = W.choiceBase + W.choiceSlope * Math.min(4, g.players[A].hand.length);
-      if (!x.constrained || x.swapBy != null) campEv(g, me, m, A, c, W.sendColor * choice);
+      // 標準以上：丟色給隊友（使用者 2026-11-29：赤狐先直達藍情報給我，我看出他是同陣營，才把紅情報往他那邊傳、避免外流；他卻當我是潛伏，用血染殺了我）。
+      // F 先前直達某色真情報給 A、A 自願收下；現在 A 傳出相反顏色，第一站正好是 F（直達給 F，或密電、文本往 F 那邊傳）＝A 把這張丟給他當隊友的 F：
+      // A 是 F 那一色的，不是這張牌顏色的陣營
+      var dumpTo = null;
+      if (W.dumpAlly && x.swapBy == null && x.transferBy == null && x.interceptBy == null && !x.constrained && (c === 'red' || c === 'blue') && m.aimTrue) {
+        var F = x.mode === 'zhi' ? x.zhiTarget : (x.dir0 ? g.next(A, x.dir0) : null), gave = F != null && F !== A ? m.aimTrue[F + '>' + A] : null;
+        if ((gave === 'red' || gave === 'blue') && gave !== c) dumpTo = { F: F, color: gave };
+      }
+      if (dumpTo) { campEv(g, me, m, A, dumpTo.color, (x.mode === 'zhi' ? W.dumpAlly : W.dumpAlly * 0.7) * choice); rel(g, me, m, A, dumpTo.F, W.dumpRel); }
+      else if (!x.constrained || x.swapBy != null) campEv(g, me, m, A, c, W.sendColor * choice * towardK(g, me, x, A, c, W));
       var aimer = x.transferBy != null ? x.transferBy : A;
       var aimed = x.transferBy != null || (x.swapBy == null && !x.returned && ((x.mode === 'zhi' && x.zhiTarget === X && x.interceptBy == null) || x.locked));
       if (X !== aimer) {
         if (c === 'black') rel(g, me, m, aimer, X, aimed ? (x.transferBy != null && !x.wasFaceUp ? W.xferBlack : W.aimedBlack) : W.looseBlack);
         else if (aimed) rel(g, me, m, aimer, X, W.aimedTrue);
+        // 記下「誰直達了什麼顏色的真情報給誰，而且對方自願收下」（丟色給隊友的判斷用）
+        if (W.dumpAlly && aimed && !x.locked && !x.forced && x.transferBy == null && (c === 'red' || c === 'blue')) (m.aimTrue || (m.aimTrue = {}))[aimer + '>' + X] = c;
       }
       if (x.wasFaceUp && !x.forced) campEv(g, me, m, X, c, W.takeFaceUp * (AI.recvEvScale ? AI.recvEvScale(g, me, X) : 1));   // 自願收下面朝上的真情報
       // 標準：被秘密下達逼著傳出的牌，顏色＝下暗號的人要的顏色（誰下的暗號、有沒有生效都是公開的；暗號對照只有雙方看得到，這裡不讀）
@@ -3700,7 +3740,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
     },
     mimiResult: function (g, me, m, d) {   // 只讀公開的部分：誰下的、對誰、有沒有生效（不讀暗號顏色）
       if (!AI.wOf(me).mimiColor) return;
-      if (d.has && !d.void) m.mimiBy = { user: d.entry.user, sender: d.sender, turn: g.turnNo };
+      if (d.has && !d.void && !d.skillFirst) m.mimiBy = { user: d.entry.user, sender: d.sender, turn: g.turnNo };   // 被緊急下達蓋過的暗號：傳出的牌不是照暗號，不拿來推理
     },
     reject: function (g, me, m, d) {
       var t = g.transit, W = AI.wOf(me);
@@ -3766,7 +3806,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
         thr = w * ((q === me ? 0 : (1 - pa) * tv(ke)) - pa * tv(kc));
       }
       if (q === me) return -blackCost(k.black) + thr;
-      var bv = AI.hostile(g, me, pa) * blackCost(k.black) * 0.8 + thr;   // 塞假情報給沒把握的人＝可能打到自己人
+      var bv = (k.black >= 2 ? AI.killHostile(g, me, pa) : AI.hostile(g, me, pa)) * blackCost(k.black) * 0.8 + thr;   // 塞假情報給沒把握的人＝可能打到自己人；致命的那張要更有把握（AI.killHostile）
       // 有特工的局：把人推到兩張假情報，就是替特工製造殺人、等人死的機會（2026-11-26 補防範）
       if (k.black === 1 && g.pool && g.pool.te) bv -= AI.EXPOSE;
       return bv;
@@ -3948,7 +3988,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
   };
   // ---------- 標準 AI（2026-11-27，使用者：「現在就是要做標準 AI 的攻防、判斷能力，但不能因為如此而作弊」）----------
   // 新手照舊；以下只在 AI.std(me) 時用。資訊來源跟新手一樣：公開事件、自己的手牌、自己看過的牌、自己的推理
-  AI.STD = { reserve: 12, threat1: 12, threat2: 45 };   // reserve：對打 3→57.8%、8→59.3%、11～17→約 60%（work/ab_level.js，2026-11-27）   // 反制牌（截獲、調虎離山、調包）的保留價值：換到的不夠多就留著，等關鍵時刻
+  AI.STD = { reserve: 12, threat1: 12, threat2: 45, killMargin: 0.6 };   // killMargin：致命一擊的門檻倍數（2026-11-29：1／0.7／0.5 在電腦對電腦量不出差別，取 0.6＝約九成把握才殺）   // reserve：對打 3→57.8%、8→59.3%、11～17→約 60%（work/ab_level.js，2026-11-27）   // 反制牌（截獲、調虎離山、調包）的保留價值：換到的不夠多就留著，等關鍵時刻
   AI.STD_OFF = {};           // 對照用：關掉某幾項（work/ab_level.js 的 OFF）
   function stdOn(me, key) { return AI.std(me) && !AI.STD_OFF[key]; }
   AI.stdOn = stdOn;
@@ -5248,7 +5288,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
     var best = null;
     (seats || R.otherSeats(g, me)).forEach(function (s) {
       var q = g.players[s], p = AI.pAlly(g, me, s);
-      if (!q.alive || g.counts(q).black < 2 || p >= 0.22) return;
+      if (!q.alive || g.counts(q).black < 2 || p >= (AI.std(me) && !AI.STD_OFF.killMargin ? 0.22 * AI.STD.killMargin : 0.22)) return;   // 技能殺人：標準以上門檻乘 killMargin
       if (!best || p < best.p) best = { seat: s, p: p };
     });
     return best ? best.seat : null;
@@ -6107,8 +6147,11 @@ var FS = globalThis.FS || (globalThis.FS = {});
     if (trig.forceCard) { await g.log(u.name + ' 的【緊急下達】沒有效果：已經有人指定了要傳的情報'); return; }
     var cs = await g.askCards(u, { sk: 'jinji', step: 'pick', text: '【緊急下達】檢視 ' + s.name + ' 的手牌：選一張，他必須把它當情報傳出', cards: s.hand.slice(), min: 1, src: 'show', from: s.seat });
     trig.forceCard = { cardId: cs[0].id, by: u.seat };
+    // 技能優先於卡面（使用者 2026-11-29）：前面的秘密下達已經生效也一樣，暗號不再限制顏色
+    var over = !!(trig.constraint && !trig.constraint.overridden), ov = over ? '；【緊急下達】是技能，優先於前面的秘密下達，暗號不再限制' : '';
+    if (over) trig.constraint.overridden = true;
     await g.emit('skillNote', { seat: u.seat, sk: 'jinji', text: '緊急下達：指定 ' + s.name + ' 要傳的情報' });
-    await g.log(u.name + ' 指定 ' + s.name + ' 必須傳出 ' + S.cardText(cs[0]) + '（緊急下達）', { only: [u.seat, s.seat], pub: u.name + ' 檢視了 ' + s.name + ' 的手牌，指定他要傳出的情報（緊急下達）' });
+    await g.log(u.name + ' 指定 ' + s.name + ' 必須傳出 ' + S.cardText(cs[0]) + '（緊急下達' + ov + '）', { only: [u.seat, s.seat], pub: u.name + ' 檢視了 ' + s.name + ' 的手牌，指定他要傳出的情報（緊急下達' + ov + '）' });
   };
 
   // ---------- 電腦：接到主程式的判斷 ----------
@@ -8114,7 +8157,7 @@ var FS = globalThis.FS || (globalThis.FS = {});
       var tb = UI.sRect($('table')), S0 = { x: tb.x + tb.w / 2, y: tb.y + tb.h - 46 };
       var opts = [{ dir: 1, seat: g.next(UI.me, 1), cls: 'ccw', icon: '↺', word: '逆時針', hand: '往右手邊', side: 1 },
                   { dir: -1, seat: g.next(UI.me, -1), cls: 'cw', icon: '↻', word: '順時針', hand: '往左手邊', side: -1 }];
-      var undo = [], closed = false;
+      var undo = [], closed = false, picked = null;
       o.innerHTML = '';
       var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'dp-svg');
       o.appendChild(svg);
@@ -8123,6 +8166,29 @@ var FS = globalThis.FS || (globalThis.FS = {});
         o.className = 'hidden'; o.innerHTML = '';
         undo.forEach(function (f) { f(); });
         resolve(v);
+      }
+      // 手機版無法轉向（使用者 2026-12-13 回報）：觸控「放開手指」就算選定，不靠瀏覽器把點按轉成點擊（iPhone 有時不轉）。
+      // 用觸控選定後畫面多留 0.25 秒、亮起選到的按鈕，放開手指後跟著來的點擊落在變暗層上，不會點到底下的牌、玩家框或按鈕。
+      function choose(v, btn, touch) {
+        if (closed || picked !== null) return;
+        picked = v;
+        if (btn) btn.classList.add('dp-picked');
+        o.classList.add('dp-done');
+        if (touch) setTimeout(function () { close(v); }, 250); else close(v);
+      }
+      function tapPick(elm, v, btn, capture) {   // capture：玩家框用捕捉階段，搶在玩家框本身的點擊之前
+        var cap = !!capture, downId = null;
+        function on(type, fn) { elm.addEventListener(type, fn, cap); undo.push(function () { elm.removeEventListener(type, fn, cap); }); }
+        on('pointerdown', function (ev) { if (ev.pointerType !== 'mouse') downId = ev.pointerId; });
+        on('pointercancel', function () { downId = null; });
+        on('pointerup', function (ev) {
+          if (ev.pointerType === 'mouse' || downId !== ev.pointerId) return;
+          downId = null;
+          if (cap) ev.stopPropagation();
+          if (UI.suppressClick) return;   // 長按是在看說明，不算選
+          choose(v, btn, true);
+        });
+        on('click', function (ev) { if (cap) ev.stopPropagation(); if (UI.suppressClick) return; choose(v, btn, false); });
       }
       UI.closeDirection = function () { close(0); };
       opts.forEach(function (op) {
@@ -8139,23 +8205,22 @@ var FS = globalThis.FS || (globalThis.FS = {});
         gEl.setAttribute('class', 'dp-arc ' + op.cls);
         gEl.innerHTML = '<path d="' + d + '" class="dp-shadow"/><path d="' + d + '" class="dp-line"/><path d="' + d + '" class="dp-flow"/>' +
           '<polygon points="' + E.x + ',' + E.y + ' ' + q1 + ' ' + q2 + '" class="dp-head"/><path d="' + d + '" class="dp-hit"/>';
-        gEl.addEventListener('click', function () { close(op.dir); });
+        tapPick(gEl, op.dir);
         svg.appendChild(gEl);
         // 鄰座的玩家框浮到變暗層上面，點它也算選這個方向
-        var h = function (ev) { ev.stopPropagation(); close(op.dir); };
-        f.classList.add('dp-lift', 'dp-' + op.cls); f.addEventListener('click', h, true);
-        undo.push(function () { f.classList.remove('dp-lift', 'dp-ccw', 'dp-cw'); f.removeEventListener('click', h, true); });
+        f.classList.add('dp-lift', 'dp-' + op.cls); tapPick(f, op.dir, null, true);
+        undo.push(function () { f.classList.remove('dp-lift', 'dp-ccw', 'dp-cw'); });
         // 選項按鈕放在弧線中段
         var M = { x: 0.25 * S0.x + 0.5 * P.x + 0.25 * E.x, y: 0.25 * S0.y + 0.5 * P.y + 0.25 * E.y };
         var b = el('button', 'btn dp-opt ' + op.cls, '<span class="dp-ico">' + op.icon + '</span><span class="dp-txt">' + op.word + '<small>' + op.hand + ' → ' + esc(N(op.seat)) + '</small></span>');
         b.style.left = M.x + 'px'; b.style.top = (M.y - 30) + 'px';
-        b.addEventListener('click', function () { close(op.dir); });
+        tapPick(b, op.dir, b);
         o.appendChild(b);
       });
       var mid = el('div', 'dp-center');
       mid.innerHTML = '<div class="dp-title">選擇傳遞方向</div>';
       if (card) { mid.appendChild(UI.cardEl(card, 'mid')); mid.appendChild(el('div', 'dp-mode', esc(modeText || ''))); }
-      if (allowCancel) { var cb = el('button', 'btn dp-cancel', '取消'); cb.addEventListener('click', function () { close(0); }); mid.appendChild(cb); }
+      if (allowCancel) { var cb = el('button', 'btn dp-cancel', '取消'); tapPick(cb, 0, cb); mid.appendChild(cb); }
       mid.style.left = S0.x + 'px'; mid.style.top = (tb.y + tb.h * 0.4) + 'px';
       o.appendChild(mid);
       o.className = '';
@@ -8512,6 +8577,14 @@ var FS = globalThis.FS || (globalThis.FS = {});
       var e = d.entry, code = S.CODES[e.arg], col = colorWord(d.color), plain = { red: '紅色情報', blue: '藍色情報', black: '假情報' }[d.color];
       if (d.void) {   // 前面的暗號已經生效
         await UI.toast('<span class="tl">秘密下達</span>　' + N(e.user) + ' 喊的「' + code + '」沒有效果<br><span class="sub">前面的暗號已經生效，' + N(d.sender) + ' 照前面那個傳</span>', 2);
+        return;
+      }
+      if (d.skillFirst) {   // 技能（緊急下達）優先：秘密下達照常判斷有效／無效，但不限制顏色
+        if (e.user === UI.me && !d.has) { UI.addClue(d.sender, '暗號：無' + plain, '', true); await UI.gridPick('秘密下達：' + N(d.sender) + ' 的手牌', d.cards.map(function (c) { return { card: c, pick: false }; }), [{ label: '看完了', cls: 'primary', value: true }], '你喊「' + code + '」＝' + col + '：無效─觀看手牌（他沒有這種情報）。另外【緊急下達】已經指定了他要傳的牌。'); return; }
+        if (d.sender === UI.me) UI.revealPlayed(e);
+        var who = e.user === UI.me || d.sender === UI.me;
+        await UI.toast('<span class="tl">秘密下達</span>　' + N(e.user) + ' 喊「' + code + '」' + (who ? '＝' + col : '') + '：' + (d.has ? '有效' + (who ? '─' + col : '') : '無效─觀看手牌') +
+          '<br><span class="sub">' + (d.has ? '但【緊急下達】是技能，優先：' + N(d.sender) + ' 照指定的牌傳' : N(e.user) + ' 檢視了 ' + N(d.sender) + ' 的手牌；' + N(d.sender) + ' 照【緊急下達】指定的牌傳') + '</span>', 2.6);
         return;
       }
       if (e.user === UI.me) {   // 只有下暗號的人和被下的人知道暗號的意思
